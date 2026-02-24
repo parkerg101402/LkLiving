@@ -7,20 +7,51 @@ import { useState } from "react";
 export default function Home() {
   const [showContactForm, setShowContactForm] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(null);
 
   const portfolioImages = [
-    "/property1.jpg",
-    "/property2.jpg",
-    "/property3.jpg",
-    "/property4.jpeg",
-    "/property5.jpg",
-    "/property6.jpeg",
+    "/portfolio1.JPEG",
+    "/portfolio2.JPEG",
+    "/portfolio3.JPEG",
+    "/portfolio4.JPEG",
+    "/portfolio5.JPEG",
+    "/portfolio6.JPEG",
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Form submission logic would go here
-    console.log("Form submitted:", formData);
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setSubmitStatus("success");
+        setFormData({ name: "", email: "", message: "" }); // Reset form
+        // Hide success message after 5 seconds
+        setTimeout(() => {
+          setSubmitStatus(null);
+          setShowContactForm(false);
+        }, 5000);
+      } else {
+        setSubmitStatus("error");
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      setSubmitStatus("error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -29,64 +60,64 @@ export default function Home() {
       <div className="relative" style={{ height: '200vh' }}>
         {/* Hero Section - Sticky/Pinned */}
         <section id="home" className="sticky top-0 min-h-screen z-10">
-        {/* Header - Overlays hero, scrolls away with page */}
-        <header className="absolute top-0 left-0 right-0 z-50 px-6 py-4">
-          <div className="max-w-7xl mx-auto">
-            <Link href="#home" className="inline-block -ml-20">
-              <Image
-                src="/logo.png"
-                alt="LK Living LLC"
-                width={560}
-                height={240}
-                className="h-[224px] w-auto"
-              />
-            </Link>
-          </div>
-          <nav className="absolute top-4 right-6 flex gap-8">
-            <Link
-              href="#home"
-              className="font-medium text-white hover:text-[#D4AF37] transition-colors"
-            >
-              Home
-            </Link>
-            <Link
-              href="#about"
-              className="font-medium text-white hover:text-[#D4AF37] transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              href="#portfolio"
-              className="font-medium text-white hover:text-[#D4AF37] transition-colors"
-            >
-              Portfolio
-            </Link>
-            <Link
-              href="#contact"
-              className="font-medium text-white hover:text-[#D4AF37] transition-colors"
-            >
-              Contact
-            </Link>
-          </nav>
-        </header>
+          {/* Header - Overlays hero, scrolls away with page */}
+          <header className="absolute top-0 left-0 right-0 z-50 px-6 py-4">
+            <div className="max-w-7xl mx-auto">
+              <Link href="#home" className="inline-block -ml-20">
+                <Image
+                  src="/logo.png"
+                  alt="LK Living LLC"
+                  width={560}
+                  height={240}
+                  className="h-[224px] w-auto"
+                />
+              </Link>
+            </div>
+            <nav className="absolute top-4 right-6 flex gap-8">
+              <Link
+                href="#home"
+                className="font-medium text-white hover:text-[#D4AF37] transition-colors"
+              >
+                Home
+              </Link>
+              <Link
+                href="#about"
+                className="font-medium text-white hover:text-[#D4AF37] transition-colors"
+              >
+                About
+              </Link>
+              <Link
+                href="#portfolio"
+                className="font-medium text-white hover:text-[#D4AF37] transition-colors"
+              >
+                Portfolio
+              </Link>
+              <Link
+                href="#contact"
+                className="font-medium text-white hover:text-[#D4AF37] transition-colors"
+              >
+                Contact
+              </Link>
+            </nav>
+          </header>
 
         <Image
-          src="/hero-bg.jpeg"
-          alt="City skyline"
-          fill
-          className="object-cover"
+            src="/hero-bg.jpeg"
+            alt="City skyline"
+            fill
+            className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-6 -translate-y-12">
-          <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-white max-w-5xl mb-4 leading-tight">
-            Your Property, Strategically Elevated
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-6 -translate-y-12">
+            <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-white max-w-5xl mb-4 leading-tight">
+              Your Property, Strategically Elevated
           </h1>
-          <p className="text-white/95 text-xl md:text-2xl">
-            LK Living Co.
-          </p>
-        </div>
-      </section>
+            <p className="text-white/95 text-xl md:text-2xl">
+              LK Living Co.
+            </p>
+          </div>
+        </section>
 
         {/* About Us Section - Slides over hero */}
         <section id="about" className="relative min-h-screen py-24 px-6 bg-amber-50 flex flex-col justify-center z-20">
@@ -108,7 +139,7 @@ export default function Home() {
               </div>
               <div className="relative h-96 md:h-[500px] rounded-lg overflow-hidden">
                 <Image
-                  src="/sideImage.jpg"
+                  src="/phillyimage1.JPEG"
                   alt="LK Living property"
                   fill
                   className="object-cover"
@@ -131,37 +162,37 @@ export default function Home() {
 
           {/* Feature Cards */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-gray-50 rounded-xl p-8 border border-gray-100">
+            <div className="bg-amber-50 rounded-xl p-8 border border-gray-100">
               <h3 className="font-serif text-xl font-bold text-gray-900 mb-4">Guaranteed Monthly Income</h3>
               <p className="text-gray-600 leading-relaxed">
                 Forget late payments or unreliable tenants—our guaranteed rental model ensures you receive consistent income every month, giving you peace of mind.
               </p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-8 border border-gray-100">
+            <div className="bg-amber-50 rounded-xl p-8 border border-gray-100">
               <h3 className="font-serif text-xl font-bold text-gray-900 mb-4">Impeccable Property Care</h3>
               <p className="text-gray-600 leading-relaxed">
                 Your property stays guest-ready with our professional cleaning and maintenance team, keeping it in top condition and reducing wear and tear.
               </p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-8 border border-gray-100">
+            <div className="bg-amber-50 rounded-xl p-8 border border-gray-100">
               <h3 className="font-serif text-xl font-bold text-gray-900 mb-4">No Vacancy Stress</h3>
               <p className="text-gray-600 leading-relaxed">
                 Avoid the headaches of tenant turnover, repainting, or extended vacancies. With LK Living, your property stays profitable and fully occupied year-round.
               </p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-8 border border-gray-100">
+            <div className="bg-amber-50 rounded-xl p-8 border border-gray-100">
               <h3 className="font-serif text-xl font-bold text-gray-900 mb-4">Advanced Security</h3>
               <p className="text-gray-600 leading-relaxed">
                 We protect your property with 24/7 video monitoring, smart locks with unique access codes, and noise detection systems, keeping you and your home safe.
               </p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-8 border border-gray-100">
+            <div className="bg-amber-50 rounded-xl p-8 border border-gray-100">
               <h3 className="font-serif text-xl font-bold text-gray-900 mb-4">Fully Managed, Zero Effort</h3>
               <p className="text-gray-600 leading-relaxed">
                 From cleaning to maintenance, we handle every detail so you can enjoy passive income without lifting a finger.
               </p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-8 border border-gray-100">
+            <div className="bg-amber-50 rounded-xl p-8 border border-gray-100">
               <h3 className="font-serif text-xl font-bold text-gray-900 mb-4">Insurance Coverage & Financial Stability</h3>
               <p className="text-gray-600 leading-relaxed">
                 Your investment is covered with up to $3 million in insurance, backed by our strong financial foundation, giving you consistent earnings and total peace of mind.
@@ -213,6 +244,16 @@ export default function Home() {
               onSubmit={handleSubmit}
               className="bg-white p-8 rounded-lg shadow-lg border border-gray-100 text-left"
             >
+              {submitStatus === "success" && (
+                <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded text-green-800">
+                  <p className="font-medium">Thank you! Your message has been sent successfully. We'll get back to you soon.</p>
+                </div>
+              )}
+              {submitStatus === "error" && (
+                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded text-red-800">
+                  <p className="font-medium">Sorry, there was an error sending your message. Please try again later.</p>
+                </div>
+              )}
               <div className="mb-6">
                 <label htmlFor="name" className="block text-gray-700 font-medium mb-2">
                   Name
@@ -257,9 +298,10 @@ export default function Home() {
               </div>
               <button
                 type="submit"
-                className="w-full px-8 py-4 bg-[#1E293B] text-white font-semibold rounded hover:bg-[#334155] transition-colors"
+                disabled={isSubmitting}
+                className="w-full px-8 py-4 bg-[#1E293B] text-white font-semibold rounded hover:bg-[#334155] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Send Message
+                {isSubmitting ? "Sending..." : "Send Message"}
               </button>
             </form>
           )}
