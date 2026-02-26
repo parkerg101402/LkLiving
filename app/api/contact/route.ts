@@ -27,8 +27,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Send email using Resend
+    // Try different from addresses if one doesn't work: contact@, info@, or noreply@
     const { data, error } = await resend.emails.send({
-      from: 'LK Living Co Contact Form <noreply@lklivingco.com>',
+      from: 'contact@lklivingco.com', // Try contact@ instead of noreply@
       to: ['aaliyahwhite@lklivingco.com'],
       subject: `New Contact Form Submission from ${name}`,
       html: `
@@ -43,8 +44,9 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error('Resend error:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
       return NextResponse.json(
-        { error: 'Failed to send email' },
+        { error: 'Failed to send email', details: error.message || 'Unknown error' },
         { status: 500 }
       );
     }
